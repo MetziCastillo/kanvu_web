@@ -130,4 +130,6 @@ class PsychologyManagementController extends Controller
 
         return back()->with('success', 'Cita reagendada correctamente.');
     }
+
+    public function allAppointments() {}
 }
