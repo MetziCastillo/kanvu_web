@@ -196,14 +196,21 @@ class MedicalManagementController extends Controller
 
         $dateColumn = $roleId === Roles::NURSE ? 'consultation_date' : 'appointment_date';
 
-        return $model::query()
+        $query = $model::query()
             ->where('employee_id', $employeeId)
             ->where($dateColumn, $date)
+            ->where('enable', 1)
             ->where(function ($q) use ($start, $end) {
                 $q->where('time_start', '<', $end)
                     ->where('time_end', '>', $start);
-            })
-            ->exists();
+            });
+
+
+        if ($roleId === Roles::PSYCHOLOGIST) {
+            $query->whereIn('status_id', [1, 2]);
+        }
+
+        return $query->exists();
     }
 
     public function detailsAppointment($type, $appointmentId)
@@ -264,3 +271,4 @@ class MedicalManagementController extends Controller
         ]);
     }
 }
+
