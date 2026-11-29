@@ -11,6 +11,7 @@ use App\Http\Controllers\PsychologyManagementController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Api\MobilePasswordController;
 
 Route::get('/', function () {
     return Inertia::render('auth/Login');
@@ -18,6 +19,17 @@ Route::get('/', function () {
 
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.authenticate');
+
+Route::get('/reset-password/{token}', [
+    MobilePasswordController::class,
+    'showResetForm'
+])->name('password.reset');
+
+Route::post('/reset-password', [
+    MobilePasswordController::class,
+    'resetPassword'
+])->middleware('throttle:5,1')
+  ->name('password.update');
 
 Route::middleware('auth')->group(function () {
 

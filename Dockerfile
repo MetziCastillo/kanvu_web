@@ -40,6 +40,8 @@ RUN npm run build
 # Etapa 3: ejecutar Laravel con Apache
 FROM php:8.4-apache AS production
 
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
 RUN apt-get update && apt-get install -y \
     libzip-dev \
     libicu-dev \
