@@ -122,12 +122,10 @@ class DashboardDataController extends Controller
 
         $nextAppointment = (clone $baseQuery)
             ->where(function ($query) use ($hoy, $ahora) {
-
                 $query->where(function ($q) use ($hoy, $ahora) {
                     $q->where('appointment_date', $hoy)
                         ->where('time_end', '>=', $ahora);
                 })
-
                     ->orWhere('appointment_date', '>', $hoy);
             })
             ->whereHas('status', function ($q) {
@@ -136,7 +134,6 @@ class DashboardDataController extends Controller
             ->orderBy('appointment_date', 'asc')
             ->orderBy('time_start', 'asc')
             ->first();
-
 
         $upcomingAppointments = (clone $baseQuery)
             ->where(function ($query) use ($hoy, $ahora) {
@@ -177,6 +174,55 @@ class DashboardDataController extends Controller
             ];
         };
 
+        $appointmentDetails = PsychologyAppointment::query()
+            ->leftJoin('users', 'users.id', '=', 'psychology_appointments.student_id')
+            ->leftJoin('students', 'students.user_id', '=', 'psychology_appointments.student_id')
+            ->leftJoin('modalities', 'modalities.id', '=', 'psychology_appointments.modality_id')
+            ->leftJoin('areas', 'areas.id', '=', 'psychology_appointments.area_id')
+            ->leftJoin('statuses', 'statuses.id', '=', 'psychology_appointments.status_id')
+            ->where('psychology_appointments.employee_id', $userId)
+            ->where('psychology_appointments.status_id', 1)
+            ->where(function ($query) use ($hoy, $ahora) {
+                $query->where(function ($q) use ($hoy, $ahora) {
+                    $q->where('psychology_appointments.appointment_date', $hoy)
+                        ->where('psychology_appointments.time_end', '>=', $ahora);
+                })
+                    ->orWhere('psychology_appointments.appointment_date', '>', $hoy);
+            })
+            ->orderBy('psychology_appointments.appointment_date', 'asc')
+            ->orderBy('psychology_appointments.time_start', 'asc')
+            ->take(3)
+            ->get([
+                'psychology_appointments.id',
+                'users.first_name',
+                'users.last_name',
+                'students.matricula',
+                'areas.name as area_name',
+                'psychology_appointments.appointment_date',
+                'psychology_appointments.time_start',
+                'psychology_appointments.time_end',
+                'modalities.name as modality_name',
+                'psychology_appointments.status_id',
+                'statuses.name as status_name',
+            ])
+            ->map(function ($row) {
+                $fecha = Carbon::parse($row->appointment_date);
+
+                return [
+                    'id'           => $row->id,
+                    'studentName'  => trim(($row->first_name ?? '') . ' ' . ($row->last_name ?? '')),
+                    'matricula'    => $row->matricula ?? 'Sin matrícula',
+                    'type'         => $row->area_name ?? 'Psicología',
+                    'date'         => $fecha->locale('es')->isoFormat('ddd D MMM'),
+                    'rawDate'      => $row->appointment_date,
+                    'startTime'    => substr($row->time_start, 0, 5),
+                    'endTime'      => substr($row->time_end, 0, 5),
+                    'modality'     => $row->modality_name ?? 'Presencial',
+                    'status'       => $row->status_name ?? 'Próxima',
+                    'status_id'    => $row->status_id,
+                ];
+            });
+
         $modalities = Modality::query()->select('id', 'name')->where('enable', 1)->get();
 
         $usersInformationP = PsychologyAppointment::query()
@@ -189,10 +235,10 @@ class DashboardDataController extends Controller
             'psychologyAppointments' => $this->psyAppointmentsPending(),
             'nextAppointment'        => $formatAppointment($nextAppointment),
             'upcomingAppointments'   => $upcomingAppointments->map($formatAppointment),
-            'modalities'             => $modalities
+            'modalities'             => $modalities,
+            'appointmentDetails'     => $appointmentDetails,
         ]);
     }
-
     public function dateMedicals()
     {
 

@@ -1,16 +1,47 @@
 <script setup>
-    import AppoimentRow from './Appoiment_row.vue';
+    import { computed } from 'vue';
+    import { usePage, Link, router } from '@inertiajs/vue3';
 
+    import AppoimentRow from '../../components/dashboard/AppointmentRow.vue';
+    import Card from '../../components/Cards.vue';
 
+    const page = usePage();
+    const usuario = computed(() => page.props.auth.user);
+    const rolId = computed(() => usuario.value?.role?.id);
 
+    const appointmentDetails = computed(() => page.props.appointmentDetails ?? []);
+
+    const linksRoute = computed(() => {
+        const routes = {
+            4: { href: '/nurse/agenda' },
+            5: { href: '/psychology/agenda' },
+        }
+        return routes[rolId.value] ?? { href: '#' }
+    })
+
+    const openDetail = (apt) => {
+        router.visit(`/appointments/psychology/${apt.id}`)
+    }
+
+    
 </script>
-<template>
-    <div class="bg-white rounded-2xl hover:shadow-sm transition-shadow border border-stone-100">
-        <div class="flex items-center justify-between px-5 py-4 border-b border border-stone-100">
-            <p class="font-semibold text-sm text-stone900">Citas próximas</p>
-            <button class="text-xs font-semibold text-olive700">Ver todas</button>
 
+<template>
+    <Card padding="p-0" class="overflow-hidden">
+        <div class="px-6 py-5 border-b flex items-center justify-between border-stone100">
+            <div>
+                <p class="font-semibold text-stone900">
+                    Próximas consultas
+                </p>
+                <p class="text-xs mt-1 text-stone500">
+                    Citas asignadas a tu agenda.
+                </p>
+            </div>
+            <Link :href="linksRoute.href" class="text-xs font-semibold text-olive600">
+            Ver mi agenda completa
+            </Link>
         </div>
-            <AppoimentRow />
-    </div>
+
+        <AppoimentRow v-for="apt in appointmentDetails" :key="apt.id" :apt="apt" @click="openDetail(apt)" />
+    </Card>
 </template>
