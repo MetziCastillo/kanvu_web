@@ -8,6 +8,7 @@ use App\Models\DayOfWeek;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Inertia\Inertia;
 
 class PsychologyManagementController extends Controller
 {
@@ -131,5 +132,51 @@ class PsychologyManagementController extends Controller
         return back()->with('success', 'Cita reagendada correctamente.');
     }
 
-    public function allAppointments() {}
+    public function allAppointments()
+    {
+        $user = Auth::user();
+        $employeeId = $user->id;
+
+        $appointments = PsychologyAppointment::with([
+            'student:id,first_name,last_name',
+            'student.student:id,user_id,matricula',
+            'area:id,name',
+            'modality:id,name',
+            'status:id,name',
+        ])
+            ->where('enable', 1)
+            ->where('employee_id', $employeeId)
+            ->orderByDesc('appointment_date')
+            ->orderByDesc('time_start')
+            ->get()
+            ->map(function ($appointment) {
+                $fecha = Carbon::parse($appointment->appointment_date);
+
+                return [
+                    'id'               => $appointment->id,
+                    'student_id'       => $appointment->student_id,
+                    'first_name'       => $appointment->student?->first_name,
+                    'last_name'        => $appointment->student?->last_name,
+                    'studentName'      => trim(($appointment->student?->first_name ?? '') . ' ' . ($appointment->student?->last_name ?? '')),
+                    'type'             => $appointment->area?->name ?? 'Psicología',
+                    'date'             => $fecha->locale('es')->isoFormat('ddd D MMM'),
+                    'matricula'        => $appointment->student?->student?->matricula,
+                    'appointment_date' => $appointment->appointment_date,
+                    'startTime'        => substr($appointment->time_start, 0, 5),
+                    'endTime'          => substr($appointment->time_end, 0, 5),
+                    'time_end'         => $appointment->time_end,
+                    'modality'         => $appointment->modality?->name ?? 'Presencial',
+                    'status_id'        => $appointment->status_id,
+                    'status_name'      => $appointment->status?->name ?? 'Próxima',
+                ];
+            });
+
+        $upcoming = $appointments->where('status_id', 1)->values();
+        $history  = $appointments->whereIn('status_id', [3, 4, 5])->values();
+
+        return Inertia::render('appointments/Agenda', [
+            'upcoming' => $upcoming,
+            'history'  => $history,
+        ]);
+    }
 }

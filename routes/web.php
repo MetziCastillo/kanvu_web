@@ -6,6 +6,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\BossDetailsController;
 use App\Http\Controllers\DashboardDataController;
+use App\Http\Controllers\GroupSessionsController;
 use App\Http\Controllers\MedicalManagementController;
 use App\Http\Controllers\PsychologyManagementController;
 use App\Http\Controllers\UserController;
@@ -99,6 +100,19 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/psychology/appointments/{id}/reschedule', [PsychologyManagementController::class, 'reschedule'])
         ->name('psychology.appointments.reschedule');
+
+    Route::get('psychology/agenda', [PsychologyManagementController::class, 'allAppointments'])
+        ->name('psychology.agenda');
+
+    //sessions dashboard
+    Route::get('/sessions/Sessions_dashboard', [GroupSessionsController::class, 'index'])
+        ->name('boss.sessions');
+
+    Route::post('/sessions/Sessions_dashboard', [GroupSessionsController::class, 'store'])
+        ->name('group-sessions.store');
+
+    Route::patch('/sessions/{groupSession}/cancel', [GroupSessionsController::class, 'cancel'])
+        ->name('group-sessions.cancel');
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');

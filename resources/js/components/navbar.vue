@@ -39,14 +39,14 @@
     const menuItems = computed(() => {
         const allItems = [
             { name: 'Inicio', icon: 'home', href: '/dashboard', roles: [1, 2, 3, 4, 5] },
-            { name: 'Mis citas', icon: 'calendar', href: '#', roles: [5] },
+            { name: 'Mis citas', icon: 'calendar', href: '/psychology/agenda', roles: [5] },
             { name: 'Citas', icon: 'calendar', href: '/appointments/Medical', roles: [4] },
             { name: 'Mi Historial', icon: 'history', href: '#', roles: [5] },
             { name: 'Perfil', icon: 'user', href: '#', roles: [5, 4] },
             { name: 'Mi cuenta', icon: 'user', href: '#', roles: [1] },
             { name: 'Configuración', icon: 'settings', href: '#', roles: [5, 4,] },
             { name: 'Gestión del personal', icon: 'users', href: '#', roles: [3, 2] },
-            { name: 'Sesiones grupales', icon: 'calendar', href: '#', roles: [3] },
+            { name: 'Sesiones grupales', icon: 'calendar', href: '/sessions/Sessions_dashboard', roles: [3] },
             { name: 'Registros médicos', icon: 'fileText', href: '#', roles: [2] },
             { name: 'Gestión de usuarios', icon: 'users', href: '/user_management/Dashboard_um', roles: [1] },
             { name: 'Catálogos escolares', icon: 'boocksOpen', href: '#', roles: [1] },
@@ -78,6 +78,7 @@
         const routeNames = {
             '/user_management/Dashboard_um': 'Gestión de usuarios',
             '/appointments/Medical': 'Registrar cita',
+            '/psychology/agenda' : 'Mis citas'
         };
 
         const currentName = routeNames[path] ?? path.replace('/', '');
