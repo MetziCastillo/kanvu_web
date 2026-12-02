@@ -13,6 +13,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Api\MobilePasswordController;
+use App\Http\Controllers\Auth\PasswordRecoveryController;
+use App\Http\Controllers\UserNotificationSettingController;
+
 
 Route::get('/', function () {
     return Inertia::render('auth/Login');
@@ -30,7 +33,18 @@ Route::post('/reset-password', [
     MobilePasswordController::class,
     'resetPassword'
 ])->middleware('throttle:5,1')
-  ->name('password.update');
+    ->name('password.update');
+
+//forgot password
+Route::post('/password/send-code', [PasswordRecoveryController::class, 'sendCode'])
+    ->middleware('throttle:5,1')
+    ->name('recovery.send');
+
+Route::post('/password/verify-code', [PasswordRecoveryController::class, 'verifyCode'])
+    ->name('recovery.verify');
+
+Route::post('/password/reset', [PasswordRecoveryController::class, 'resetPassword'])
+    ->name('recovery.reset');
 
 Route::middleware('auth')->group(function () {
 
@@ -125,6 +139,44 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/sessions/{groupSession}/cancel', [GroupSessionsController::class, 'cancel'])
         ->name('group-sessions.cancel');
+
+    //configuration profile
+
+    Route::get('/configuration/Configuration', function () {
+        return Inertia::render('configuration/Configuration');
+    })->name('Configuration');
+
+
+
+    Route::get('/configuration/notifications', [UserNotificationSettingController::class, 'index'])
+        ->name('configuration.notifications');
+
+    Route::put('/configuration/notifications/{key}', [UserNotificationSettingController::class, 'update'])
+        ->name('configuration.notificationsPut');
+
+
+    //create a new password
+    Route::post('/password/change', [PasswordRecoveryController::class, 'changePassword'])
+        ->middleware('throttle:5,1')
+        ->name('password.change');
+
+
+
+    //notifications
+
+    Route::post('/notifications/read-all', function () {
+        Auth::user()->notifications()
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return back(); // Inertia recarga los props compartidos
+    })->name('notifications.read-all');
+
+    Route::post('/notifications/{id}/read', function ($id) {
+        $notification = Auth::user()->notifications()->findOrFail($id);
+        $notification->markAsRead();
+        return back(); // Inertia recarga los props compartidos
+    })->name('notifications.read');
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');

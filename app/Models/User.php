@@ -18,6 +18,8 @@ use Laravel\Sanctum\HasApiTokens;
     'email',
     'password',
     'enable',
+    'recovery_code',
+    'recovery_code_expires_at',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -28,9 +30,10 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'enable'            => 'boolean',
+            'email_verified_at'       => 'datetime',
+            'password'                => 'hashed',
+            'enable'                  => 'boolean',
+            'recovery_code_expires_at' => 'datetime',
         ];
     }
 
@@ -52,5 +55,10 @@ class User extends Authenticatable
     public function employee()
     {
         return $this->hasOne(Employee::class);
+    }
+
+    public function notificationSettings()
+    {
+        return $this->hasMany(UserNotificationSetting::class);
     }
 }

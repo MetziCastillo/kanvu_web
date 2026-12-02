@@ -2,6 +2,7 @@
     import { computed, ref } from 'vue';
     import { usePage, Link, router } from '@inertiajs/vue3';
     import AppIcon from '../components/AppIcon.vue';
+    import NotificationBell from '../components/NotificationBell.vue';
     import AvatarInitials from '../components/Avatar_initials.vue';
     import Breadcrumb from '../components/dashboard/Breadcrumbs.vue';
 
@@ -41,10 +42,10 @@
             { name: 'Inicio', icon: 'home', href: '/dashboard', roles: [1, 2, 3, 4, 5] },
             { name: 'Mis citas', icon: 'calendar', href: '/psychology/agenda', roles: [5] },
             { name: 'Citas', icon: 'calendar', href: '/appointments/Medical', roles: [4] },
-            { name: 'Mi Historial', icon: 'history', href: '#', roles: [5] },
-            { name: 'Perfil', icon: 'user', href: '#', roles: [5, 4] },
+            // { name: 'Mi Historial', icon: 'history', href: '#', roles: [5] },
+            // { name: 'Perfil', icon: 'user', href: '#', roles: [5, 4] },
             { name: 'Mi cuenta', icon: 'user', href: '#', roles: [1] },
-            { name: 'Configuración', icon: 'settings', href: '#', roles: [5, 4,] },
+            { name: 'Configuración', icon: 'settings', href: '/configuration/Configuration', roles: [5, 4,] },
             { name: 'Gestión del personal', icon: 'users', href: '#', roles: [3, 2] },
             { name: 'Sesiones grupales', icon: 'calendar', href: '/sessions/Sessions_dashboard', roles: [3] },
             { name: 'Registros médicos', icon: 'fileText', href: '#', roles: [2] },
@@ -78,7 +79,7 @@
         const routeNames = {
             '/user_management/Dashboard_um': 'Gestión de usuarios',
             '/appointments/Medical': 'Registrar cita',
-            '/psychology/agenda' : 'Mis citas'
+            '/psychology/agenda': 'Mis citas'
         };
 
         const currentName = routeNames[path] ?? path.replace('/', '');
@@ -102,13 +103,7 @@
         </a>
 
         <div class="flex items-center gap-2 justify-self-end">
-            <div>
-                <a href=""
-                    class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-stone-50 transition-colors">
-                    <AppIcon name="Bell" :size="20" color="var(--color-stone500)" :strokeWidth="1.75" />
-                </a>
-
-            </div>
+            <NotificationBell />
             <div>
                 <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-stone-50 transition-colors">
                     <div>

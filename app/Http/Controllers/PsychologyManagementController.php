@@ -2,23 +2,28 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AppointmentAssignedToPsychologist;
 use App\Models\PsychologyAppointment;
 use App\Models\Employee_schedule;
 use App\Models\DayOfWeek;
+use App\Notifications\NewAppointmentNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 
 class PsychologyManagementController extends Controller
 {
     private const APPOINTMENT_DURATION = 40;
 
+
+
     public function accept(Request $request, $id)
     {
         $userId = Auth::id();
 
-        $appointment = PsychologyAppointment::query()
+        $appointment = PsychologyAppointment::with(['employee.user', 'student.user', 'modality'])
             ->where('id', $id)
             ->where('employee_id', $userId)
             ->where('status_id', 2)
@@ -33,27 +38,27 @@ class PsychologyManagementController extends Controller
 
         $appointment->update(['status_id' => 1]);
 
+        // ── Notificaciones ──────────────────────────────
+        $this->notifyPsychologist($appointment, 'confirmada');
+
         return back()->with('success', 'Cita aceptada correctamente.');
     }
+
+
 
     public function reschedule(Request $request, $id)
     {
         $userId = Auth::id();
 
+
+
         $validated = $request->validate([
             'appointment_date' => ['required', 'date', 'after_or_equal:today'],
             'time_start'       => ['required', 'date_format:H:i'],
             'modality_id'      => ['required', 'exists:modalities,id'],
-        ], [
-            'appointment_date.required'      => 'La fecha es obligatoria.',
-            'appointment_date.after_or_equal' => 'La fecha no puede ser en el pasado.',
-            'time_start.required'            => 'La hora es obligatoria.',
-            'time_start.date_format'         => 'La hora debe tener el formato HH:MM.',
-            'modality_id.required'           => 'La modalidad es obligatoria.',
-            'modality_id.exists'             => 'La modalidad seleccionada no existe.',
         ]);
 
-        $appointment = PsychologyAppointment::query()
+        $appointment = PsychologyAppointment::with(['employee.user', 'student.user', 'modality'])
             ->where('id', $id)
             ->where('employee_id', $userId)
             ->where('status_id', 2)
@@ -126,10 +131,39 @@ class PsychologyManagementController extends Controller
             'time_start'       => $newStart->format('H:i:s'),
             'time_end'         => $newEnd->format('H:i:s'),
             'modality_id'      => $validated['modality_id'],
-            'status_id' => 1,
+            'status_id'        => 1,
         ]);
 
+        // ── Notificaciones ──────────────────────────────
+        $this->notifyPsychologist($appointment, 'reprogramada');
+
         return back()->with('success', 'Cita reagendada correctamente.');
+    }
+
+    private function notifyPsychologist(PsychologyAppointment $appointment, string $status)
+    {
+        $psychologistUser = $appointment->employee->user;
+
+        // 1. Email
+        $hasEmail = $psychologistUser->notificationSettings()
+            ->where('setting_key', 'notif_email')
+            ->where('enabled', true)
+            ->exists();
+
+        if ($hasEmail) {
+            Mail::to($psychologistUser->email)
+                ->send(new AppointmentAssignedToPsychologist($appointment, $status));
+        }
+
+        // 2. Notificación dentro de la plataforma (campanita)
+        $hasApp = $psychologistUser->notificationSettings()
+            ->where('setting_key', 'notif_app')
+            ->where('enabled', true)
+            ->exists();
+
+        if ($hasApp) {
+            $psychologistUser->notify(new NewAppointmentNotification($appointment, $status));
+        }
     }
 
     public function allAppointments()
