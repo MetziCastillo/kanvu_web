@@ -19,11 +19,19 @@
         return routes[rolId.value] ?? { href: '#' }
     })
 
+    // FUNCIÓN CORREGIDA
     const openDetail = (apt) => {
-        router.visit(`/appointments/psychology/${apt.id}`)
-    }
+        // Si el rol es psicólogo (5), mandamos a psychology. Si es enfermero (4) a medical.
+        // O si el objeto trae 'type', lo usamos.
+        let type = 'medical';
+        if (rolId.value === 5) {
+            type = 'psychology';
+        } else if (apt.type) {
+            type = apt.type;
+        }
 
-    
+        router.visit(`/appointments/${type}/${apt.id}`);
+    }
 </script>
 
 <template>

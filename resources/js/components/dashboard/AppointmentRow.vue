@@ -1,5 +1,5 @@
 <script setup>
-    import { computed, ref } from 'vue';
+    import { computed } from 'vue';
     import { usePage, Link } from '@inertiajs/vue3';
 
     import AvatarInitials from '../../components/Avatar_initials.vue';
@@ -13,18 +13,21 @@
         },
     })
 
+    // Aquí declaramos que el componente puede emitir un evento llamado 'click'
     const emit = defineEmits(['click'])
 
     const isPsi = computed(() => props.apt.type === 'Psicología')
     const isOnline = computed(() => props.apt.modality === 'En línea')
 
+    // Función para manejar el clic y emitirlo
+    const handleClick = () => {
+        emit('click')
+    }
 </script>
 
 <template>
-
-
-
-    <div
+    <!-- AGREGA EL @click="handleClick" AQUÍ -->
+    <div @click="handleClick"
         class="flex items-center gap-5 px-6 py-5 border-b border-stone-100 last:border-b-0 hover:bg-stone-50 cursor-pointer transition-colors">
 
         <AvatarInitials :name="`${apt.first_name} ${apt.last_name}`" size="lg" />
@@ -66,5 +69,4 @@
 
         <AppIcon name="chevronRight" size="16" color="var(--color-stone300)" />
     </div>
-
 </template>

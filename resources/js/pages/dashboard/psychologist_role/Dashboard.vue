@@ -19,8 +19,6 @@
             default: () => []
         }
     })
-
-
 </script>
 
 <template>
