@@ -100,7 +100,7 @@ class UserController extends Controller
         Mail::to($user->email)->send(new WelcomeMail($user, $plainPassword));
 
         return response()->json([
-            'user' => $user->fresh(['role', 'student.groupAssignment']),
+            'user' => $user->fresh(['role', 'student.groupAssignments']),
         ], 201);
     }
 
