@@ -69,13 +69,6 @@
                 Iniciar sesión
             </button>
 
-            <!-- <p class="text-center text-sm text-stone-500">
-                ¿Aún no tienes cuenta?
-
-                <button type="button" @click="emit('register')" class="font-semibold text-emerald-700 hover:underline">
-                    Crear cuenta
-                </button>
-            </p> -->
         </form>
     </section>
 </template>

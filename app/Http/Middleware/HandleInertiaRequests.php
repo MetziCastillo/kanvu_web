@@ -37,21 +37,38 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+
             'auth.user' => fn() => $request->user() ? [
-                'id' => $request->user()->id,
+                'id'         => $request->user()->id,
                 'first_name' => $request->user()->first_name,
-                'last_name' => $request->user()->last_name,
-
-                'nomina' => $request->user()->employee?->nomina,
-
-                'role' => $request->user()->role
+                'last_name'  => $request->user()->last_name,
+                'nomina'     => $request->user()->employee?->nomina,
+                'role'       => $request->user()->role
                     ? [
-                        'id' => $request->user()->role->id,
-                        'name' => $request->user()->role->name
+                        'id'   => $request->user()->role->id,
+                        'name' => $request->user()->role->name,
                     ]
                     : null,
-            ]
-                : null,
+            ] : null,
+
+            // ── Notificaciones compartidas con todos los componentes ──
+            'notifications' => fn() => $request->user() ? [
+                'unread' => $request->user()->notifications()
+                    ->whereNull('read_at')
+                    ->latest()
+                    ->take(10)
+                    ->get(),
+                'count' => $request->user()->notifications()
+                    ->whereNull('read_at')
+                    ->count(),
+            ] : ['unread' => [], 'count' => 0],
+
+
+            'flash' => [
+                'success' => fn() => $request->session()->get('success'),
+                'code_verified' => fn() => $request->session()->get('code_verified'),
+                'recovery_email' => fn() => $request->session()->get('recovery_email'),
+            ],
         ];
     }
 }

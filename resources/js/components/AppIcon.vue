@@ -289,4 +289,23 @@
         <path d="M12 4L4 12M4 4L12 12" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"
             :stroke="color" />
     </svg>
+
+    <svg v-if="name === 'helpCircle'" xmlns="http://www.w3.org/2000/svg" :width="size" :height="size"
+        viewBox="0 0 20 20" fill="none">
+        <g clip-path="url(#clip0_346_400)">
+            <path
+                d="M18.3334 10.0001C18.3334 14.6025 14.6024 18.3334 10 18.3334C5.39765 18.3334 1.66669 14.6025 1.66669 10.0001C1.66669 5.39771 5.39765 1.66675 10 1.66675C14.6024 1.66675 18.3334 5.39771 18.3334 10.0001Z"
+                stroke-width="1.45833" stroke-linecap="round" stroke-linejoin="round" :stroke="color" />
+            <path
+                d="M7.57501 7.49999C7.77093 6.94304 8.15764 6.47341 8.66664 6.17426C9.17564 5.87512 9.77409 5.76577 10.356 5.86558C10.9379 5.96539 11.4657 6.26792 11.8459 6.71959C12.2261 7.17126 12.4342 7.74292 12.4333 8.33332C12.4333 9.99999 9.93335 10.8333 9.93335 10.8333"
+                stroke-width="1.45833" stroke-linecap="round" stroke-linejoin="round" :stroke="color" />
+            <path d="M10 14.1667H10.0083" stroke-width="1.45833" stroke-linecap="round" stroke-linejoin="round"
+                :stroke="color" />
+        </g>
+        <defs>
+            <clipPath id="clip0_346_400">
+                <rect :width="size" :height="size" :stroke="color" />
+            </clipPath>
+        </defs>
+    </svg>
 </template>
