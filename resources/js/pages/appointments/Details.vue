@@ -24,6 +24,7 @@
         if (!rol) return []
 
         const map = {
+            2: { return: 'Volver a registros', title2: 'Resumen clínico', subtitle: 'Información registrada durante la atención.', final: 'Acceso exclusivo para personal médico autorizado.' },
             4: { return: 'Volver a consultas', title2: 'Resumen clínico', subtitle: 'Información registrada durante la atención.', final: 'Acceso exclusivo para personal médico autorizado.' },
             5: { return: 'Volver a mi agenda', title2: 'Información de la consulta', subtitle: 'Registro asociado a tu cuenta profesional.', final: 'Este expediente es confidencial y solo está disponible para el psicólogo asignado.' }
         }
@@ -32,6 +33,23 @@
     })
 
     const valuesCards = {
+        2: [
+            {
+                title: 'Fecha',
+                value: 'consultation_date',
+                icon: 'calendar'
+            },
+            {
+                title: 'Inicio',
+                value: 'time_start',
+                icon: 'clock'
+            },
+            {
+                title: 'Término',
+                value: 'time_end',
+                icon: 'check'
+            },
+        ],
         4: [
             {
                 title: 'Fecha',
@@ -117,14 +135,14 @@
                     </span>
                     {{ titles.return}}
                     </Link :href>
-                    <span v-if="rolId === 4"
+                    <span v-if="rolId === 4 || rolId === 2"
                         class="text-xs font-semibold px-3 py-1.5 rounded-full bg-olive100 text-olive700">
                         Consulta completada
                     </span>
                     <!-- <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-olive100 text-olive700">
                         Consulta completada
                     </span> -->
-                    <Statusbadge :name="d.status_id"/>
+                    <Statusbadge v-if="rolId === 5" :name="d.status_id" />
 
                 </div>
 
@@ -163,7 +181,7 @@
                     </div>
                 </div>
 
-                <Card v-if="rolId === 4" padding="p-0" className="overflow-hidden mb-6">
+                <Card v-if="rolId === 4 || rolId === 2" padding="p-0" className="overflow-hidden mb-6">
                     <div class="h-2 bg-olive600"></div>
                     <div class="p-7 md:p-8 flex flex-col lg:flex-row lg:items-center gap-7">
                         <div class="flex items-center gap-5 flex-1">

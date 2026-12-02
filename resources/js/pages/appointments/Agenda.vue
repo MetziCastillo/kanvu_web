@@ -43,8 +43,19 @@
     /* Acciones */
     const goNewAppointment = () => router.visit('/appointments/Medical')
 
+    // FUNCIÓN CORREGIDA
     const openDetail = (apt) => {
-        router.visit(`/appointments/psychology/${apt.id}`)
+        // Detectamos el tipo. Si tu objeto 'apt' trae una propiedad 'type', úsala.
+        // Si no, por defecto le ponemos 'medical' (o 'psychology' según tu lógica).
+        let type = 'medical';
+        if (rolId.value === 5) {
+            type = 'psychology';
+        } else if (apt.type) {
+            type = apt.type;
+        }
+
+        // Navegamos usando Inertia
+        router.visit(`/appointments/${type}/${apt.id}`);
     }
 </script>
 
@@ -96,7 +107,8 @@
                     </Card>
 
                     <Card v-else padding="p-0">
-                        <AppoimentRow v-for="apt in currentList" :key="apt.id" :apt="apt" @click="openDetail(apt.id)" />
+                        <!-- CORREGIDO: Pasamos el objeto completo 'apt', no 'apt.id' -->
+                        <AppoimentRow v-for="apt in currentList" :key="apt.id" :apt="apt" @click="openDetail(apt)" />
                     </Card>
                 </div>
 

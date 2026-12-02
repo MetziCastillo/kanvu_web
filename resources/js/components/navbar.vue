@@ -48,9 +48,9 @@
             { name: 'Configuración', icon: 'settings', href: '/configuration/Configuration', roles: [5, 4,] },
             { name: 'Gestión del personal', icon: 'users', href: '#', roles: [3, 2] },
             { name: 'Sesiones grupales', icon: 'calendar', href: '/sessions/Sessions_dashboard', roles: [3] },
-            { name: 'Registros médicos', icon: 'fileText', href: '#', roles: [2] },
-            { name: 'Gestión de usuarios', icon: 'users', href: '/user_management/Dashboard_um', roles: [1] },
-            { name: 'Catálogos escolares', icon: 'boocksOpen', href: '#', roles: [1] },
+            { name: 'Registros médicos', icon: 'fileText', href: '/medical-records', roles: [2] },
+            { name: 'Gestión de usuarios', icon: 'users', href: '#', roles: [1] },
+            { name: 'Catálogos escolares', icon: 'boocksOpen', href: '/catalogs/Catalogs', roles: [1] },
         ];
 
         const currentRole = Number(rolId.value);

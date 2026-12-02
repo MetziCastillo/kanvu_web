@@ -12,10 +12,14 @@ use App\Http\Controllers\PsychologyManagementController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Api\MobilePasswordController;
 use App\Http\Controllers\Auth\PasswordRecoveryController;
+use App\Http\Controllers\CareerController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\MedicalRecordsController;
+use App\Http\Controllers\SchoolGroupController;
+use App\Http\Controllers\SchoolYearController;
 use App\Http\Controllers\UserNotificationSettingController;
-
+use App\Models\SchoolYear;
 
 Route::get('/', function () {
     return Inertia::render('auth/Login');
@@ -98,6 +102,13 @@ Route::middleware('auth')->group(function () {
         ->name('Medical');
 
 
+    Route::get('/medical-records', [MedicalRecordsController::class, 'index'])
+        ->name('medical.records');
+
+    //Details medical appointments
+    Route::get('/appointments/{type}/{appointment}', [MedicalManagementController::class, 'detailsAppointment'])
+        ->name('appointments.details');
+
     Route::get('/students/by-matricula/{matricula}', [MedicalManagementController::class, 'searchStudent'])
         ->name('students.by-matricula');
 
@@ -146,19 +157,33 @@ Route::middleware('auth')->group(function () {
         return Inertia::render('configuration/Configuration');
     })->name('Configuration');
 
-
-
     Route::get('/configuration/notifications', [UserNotificationSettingController::class, 'index'])
         ->name('configuration.notifications');
 
     Route::put('/configuration/notifications/{key}', [UserNotificationSettingController::class, 'update'])
         ->name('configuration.notificationsPut');
 
-
     //create a new password
     Route::post('/password/change', [PasswordRecoveryController::class, 'changePassword'])
         ->middleware('throttle:5,1')
         ->name('password.change');
+
+    //catalogs
+
+    Route::get('/catalogs/Catalogs', [CatalogController::class, 'index'])
+        ->name('configuration.Catalogs');
+
+    Route::post('/catalogs/careers', [CareerController::class, 'store'])
+        ->name('catalogs.careers.store');
+
+    Route::put('/catalogs/careers/{career}', [CareerController::class, 'update'])
+        ->name('catalogs.careers.update');
+
+    Route::post('/catalogs/school-years', [SchoolYearController::class, 'store'])
+        ->name('catalogs.years.store');
+
+    Route::post('/catalogs/school-groups', [SchoolGroupController::class, 'store'])
+        ->name('catalogs.groups.store');
 
 
 

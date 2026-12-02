@@ -12,9 +12,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 ])]
 class Employee extends Model
 {
+    protected $table = 'employees';
+    
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function department()
