@@ -13,6 +13,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Auth\PasswordRecoveryController;
+use App\Http\Controllers\Api\MobilePasswordController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\MedicalRecordsController;
