@@ -18,11 +18,13 @@ class Student extends Model
 {
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function groupAssignment()
+    // RELACIÓN CON LA TABLA INTERMEDIA
+    public function groupAssignments()
     {
-        return $this->hasOne(Student_group_assignment::class, 'student_id');
+        // Asumiendo que tu modelo se llama Student_group_assignment
+        return $this->hasMany(Student_group_assignment::class, 'student_id');
     }
 }
